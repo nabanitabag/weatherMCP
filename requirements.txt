@@ -1,0 +1,6 @@
+fastmcp
+fastapi
+python-json-logger
+requests
+uvicorn
+httpx

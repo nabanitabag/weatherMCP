@@ -1,0 +1,33 @@
+services:
+  weather-mcp:
+    build: .
+    container_name: weather_service
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file: .env
+    
+    # Resource Limits: Prevents 'Noisy Neighbor' issues
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          memory: 128M
+
+    # Networking: Isolates the container
+    networks:
+      - mcp-network
+
+    # Health Check: Orchestrator will restart if /health fails
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+networks:
+  mcp-network:
+    driver: bridge
